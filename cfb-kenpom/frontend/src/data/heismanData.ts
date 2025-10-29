@@ -94,7 +94,11 @@ interface WeeklyPerformance {
   mediaImpact: number;
 }
 
-// Advanced temporal analysis - late season performance weighs more heavily
+/**
+ * Calculates momentum score using temporal weighting for recent performances
+ * @param performances - Array of weekly performance data ordered chronologically
+ * @returns Weighted momentum score where later weeks carry exponentially more weight (1.3^week)
+ */
 function calculateMomentumScore(performances: WeeklyPerformance[]): number {
   if (!performances || performances.length === 0) return 0;
   
@@ -114,7 +118,12 @@ function calculateMomentumScore(performances: WeeklyPerformance[]): number {
   return totalWeight > 0 ? weightedScore / totalWeight : 0;
 }
 
-// Advanced voter behavior modeling based on research
+/**
+ * Applies voter bias adjustments based on regional factors, school prestige, and narrative appeal
+ * @param candidate - Candidate data including team, position, year, and special attributes
+ * @returns Adjustment score accounting for East Coast bias (1.08x), blue blood advantage (+5),
+ *          transfer portal star recognition (+3), and two-way player narrative (+10)
+ */
 function calculateVoterBiasAdjustment(candidate: any): number {
   let adjustment = 0;
   
@@ -145,6 +154,14 @@ function calculateVoterBiasAdjustment(candidate: any): number {
 }
 
 // Advanced statistical modeling with non-linear relationships
+/**
+ * Calculates position-specific advanced statistical score using efficiency metrics
+ * @param candidate - Candidate with position-specific stats (passing, rushing, receiving)
+ * @returns Advanced stat score based on position-specific thresholds:
+ *          QB: efficiency ratio, completion % (70%+), YPA (9+), late-season surge
+ *          RB: yards per game (150-180+), TD rate (0.08+), receiving versatility
+ *          WR: yards per game (120+), TDs per game (1.2+), two-way player bonus
+ */
 function calculateAdvancedStatScore(candidate: any): number {
   let score = 0;
   
@@ -197,6 +214,13 @@ function calculateAdvancedStatScore(candidate: any): number {
 }
 
 // Team success with advanced context
+/**
+ * Scores team success using loss-based system with playoff and championship bonuses
+ * @param candidate - Candidate with team record, playoff status, and quality wins
+ * @returns Team success score where losses heavily impact base score (0L: 120, 1L: 100, 2L: 75),
+ *          with bonuses for conference championship (+35), playoff appearance (+50),
+ *          ranked wins (+8 each), and strength of schedule multiplier
+ */
 function calculateTeamSuccessScore(candidate: any): number {
   let score = 0;
   const wins = parseInt(candidate.teamRecord.split('-')[0]);
@@ -236,6 +260,13 @@ function calculateTeamSuccessScore(candidate: any): number {
 }
 
 // Media and narrative factors (often decisive)
+/**
+ * Calculates narrative and storyline score based on media attention and context
+ * @param candidate - Candidate with media metrics, clutch performance, and matchup data
+ * @returns Narrative score incorporating media attention (0.6x weight), social media buzz,
+ *          head-to-head vs contenders (+15 each), clutch performance (4x multiplier),
+ *          two-way player narrative (+30), and G5 breakthrough story bonus (+20)
+ */
 function calculateNarrativeScore(candidate: any): number {
   let score = 0;
   
@@ -265,6 +296,15 @@ function calculateNarrativeScore(candidate: any): number {
 }
 
 // MASTER PREDICTION FUNCTION
+/**
+ * Calculates composite Heisman Trophy score using multi-factor model with historical calibration
+ * @param candidate - Candidate data without pre-calculated score
+ * @returns Score from 0-100+ calibrated to historical Heisman voting patterns, combining:
+ *          Team Success (35%), Advanced Stats (30%), Narrative (20%), Voter Bias (10%), Momentum (5%)
+ *          with conference multipliers (SEC: 1.12x, Big Ten: 1.08x, G5: 0.85-0.88x),
+ *          experience adjustments (GR: 1.10x, SR: 1.08x, FR: 0.85x),
+ *          and position reality factors (QB: 1.0x, RB: 0.92x, WR: 0.88x, defensive: 0.55-0.70x)
+ */
 function calculateHeismanScore(candidate: Omit<HeismanCandidate, 'heismanScore'>): number {
   // Core component scores
   const teamScore = calculateTeamSuccessScore(candidate) * 0.35;           // 35%
