@@ -1,3 +1,6 @@
+import { HEISMAN_CONFIG } from './heismanConfig';
+
+
 export interface HeismanCandidate {
   id: number;
   name: string;
@@ -267,55 +270,22 @@ function calculateNarrativeScore(candidate: any): number {
 // MASTER PREDICTION FUNCTION
 function calculateHeismanScore(candidate: Omit<HeismanCandidate, 'heismanScore'>): number {
   // Core component scores
-  const teamScore = calculateTeamSuccessScore(candidate) * 0.35;           // 35%
-  const statScore = calculateAdvancedStatScore(candidate) * 0.30;          // 30%
-  const narrativeScore = calculateNarrativeScore(candidate) * 0.20;        // 20%
-  const voterBias = calculateVoterBiasAdjustment(candidate) * 0.10;        // 10%
-  const momentumScore = 5; // calculateMomentumScore would need weekly data   // 5%
+  const teamScore = calculateTeamSuccessScore(candidate) * HEISMAN_CONFIG.weights.teamSuccess;
+  const statScore = calculateAdvancedStatScore(candidate) * HEISMAN_CONFIG.weights.stats;
+  const narrativeScore = calculateNarrativeScore(candidate) * HEISMAN_CONFIG.weights.narrative;
+  const voterBias = calculateVoterBiasAdjustment(candidate) * HEISMAN_CONFIG.weights.voterBias;
+  const momentumScore = HEISMAN_CONFIG.momentumScore;
   
   let totalScore = teamScore + statScore + narrativeScore + voterBias + momentumScore;
   
-  // Conference prestige multipliers (research-based)
-  const conferenceMultipliers = {
-    'SEC': 1.12,        // Strongest conference bias
-    'Big Ten': 1.08,    // Traditional power
-    'Big 12': 1.05,     // Offensive showcase
-    'ACC': 1.02,        // Moderate bias
-    'Pac-12': 0.95,     // West Coast penalty
-    'American': 0.88,   // G5 penalty
-    'Mountain West': 0.85, // Smaller market
-    'Other': 0.80
-  };
+  totalScore *= HEISMAN_CONFIG.conferenceMultipliers[candidate.conference as keyof typeof HEISMAN_CONFIG.conferenceMultipliers] || HEISMAN_CONFIG.defaults.conferenceMultiplier;
   
-  totalScore *= conferenceMultipliers[candidate.conference as keyof typeof conferenceMultipliers] || 1.0;
+  totalScore *= HEISMAN_CONFIG.experienceMultipliers[candidate.year];
   
-  // Experience factor (voters prefer upperclassmen)
-  const experienceMultiplier = {
-    'FR': 0.85,
-    'SO': 0.92,
-    'JR': 1.05,
-    'SR': 1.08,
-    'GR': 1.10  // Transfer portal stars
-  };
-  
-  totalScore *= experienceMultiplier[candidate.year];
-  
-  // Position bias (historical reality)
-  const positionMultipliers = {
-    'QB': 1.00,   // Natural advantage
-    'RB': 0.92,   // Declining importance
-    'WR': 0.88,   // Very rare
-    'TE': 0.70,   // Extremely rare
-    'DB': 0.65,   // Almost impossible
-    'LB': 0.60,   // Almost impossible
-    'DL': 0.55,   // Almost impossible
-    'OL': 0.50    // Never happened
-  };
-  
-  totalScore *= positionMultipliers[candidate.position] || 0.5;
+  totalScore *= HEISMAN_CONFIG.positionMultipliers[candidate.position] || HEISMAN_CONFIG.defaults.positionMultiplier;
   
   // Final calibration to historical scale
-  const calibratedScore = Math.max(Math.round(totalScore * 0.8), 0);
+  const calibratedScore = Math.max(Math.round(totalScore * HEISMAN_CONFIG.calibrationMultiplier), 0);
   
   return calibratedScore;
 }
