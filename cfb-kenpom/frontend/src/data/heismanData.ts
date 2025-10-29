@@ -266,6 +266,64 @@ function calculateNarrativeScore(candidate: any): number {
 
 // MASTER PREDICTION FUNCTION
 function calculateHeismanScore(candidate: Omit<HeismanCandidate, 'heismanScore'>): number {
+  if (!candidate) {
+    console.warn('Invalid candidate: candidate is null or undefined');
+    return 0;
+  }
+
+  if (!candidate.games || candidate.games <= 0) {
+    console.warn(`Invalid games count for ${candidate.name}: ${candidate.games}`);
+    return 0;
+  }
+
+  if (!candidate.name) {
+    console.warn('Invalid candidate: missing name');
+    return 0;
+  }
+
+  if (!candidate.position) {
+    console.warn(`Invalid position for ${candidate.name}: ${candidate.position}`);
+    return 0;
+  }
+
+  if (!candidate.year) {
+    console.warn(`Invalid year for ${candidate.name}: ${candidate.year}`);
+    return 0;
+  }
+
+  if (!candidate.conference) {
+    console.warn(`Invalid conference for ${candidate.name}: ${candidate.conference}`);
+    return 0;
+  }
+
+  if (!candidate.teamRecord || typeof candidate.teamRecord !== 'string' || !candidate.teamRecord.includes('-')) {
+    console.warn(`Invalid teamRecord format for ${candidate.name}: ${candidate.teamRecord}`);
+    return 0;
+  }
+
+  const teamRecordParts = candidate.teamRecord.split('-');
+  if (teamRecordParts.length < 2 || isNaN(parseInt(teamRecordParts[0])) || isNaN(parseInt(teamRecordParts[1]))) {
+    console.warn(`Invalid teamRecord format for ${candidate.name}: ${candidate.teamRecord}`);
+    return 0;
+  }
+
+  if (!Array.isArray(candidate.recentGames)) {
+    console.warn(`Invalid recentGames for ${candidate.name}: must be an array`);
+    return 0;
+  }
+
+  if (candidate.position === 'QB') {
+    if (candidate.attempts === undefined || candidate.attempts <= 0) {
+      console.warn(`Invalid attempts for QB ${candidate.name}: ${candidate.attempts}`);
+      return 0;
+    }
+  } else if (candidate.position === 'RB') {
+    if (candidate.carries === undefined || candidate.carries <= 0) {
+      console.warn(`Invalid carries for RB ${candidate.name}: ${candidate.carries}`);
+      return 0;
+    }
+  }
+
   // Core component scores
   const teamScore = calculateTeamSuccessScore(candidate) * 0.35;           // 35%
   const statScore = calculateAdvancedStatScore(candidate) * 0.30;          // 30%
